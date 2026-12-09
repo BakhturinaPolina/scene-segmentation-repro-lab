@@ -13,6 +13,13 @@ docs/
 └── reference/          # external papers (PDF)
 ```
 
+## Portfolio and current evidence
+
+- [Portfolio report (open index.html locally)](index.html)
+- [Experiment registry](reproducibility/experiment_registry.csv)
+- [December experiment audit](reproducibility/EXPERIMENT_AUDIT.md)
+- [One-to-one evaluation and alignment audit](reproducibility/BOUNDARY_MATCHING_AUDIT.md)
+
 ## Quick links
 
 | Topic | Document |

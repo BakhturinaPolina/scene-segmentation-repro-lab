@@ -1,74 +1,73 @@
-# Scene Segmentation Research Workspace
+# Literary Scene Segmentation: Prompt Engineering, Evaluation & Corpus-Scale NLP
 
-This repository is a research workspace for testing and extending
-[LSX-UniWue/scene-segmentation](https://github.com/LSX-UniWue/scene-segmentation).
+Research workspace by Polina Bakhturina, extending [LSX-UniWue/scene-segmentation](https://github.com/LSX-UniWue/scene-segmentation) (Zehe, Fischer & Hotho, NAACL 2025).
 
-## Goals
+**[Research portfolio report (HTML source)](docs/index.html)** · [Experiment registry](docs/reproducibility/experiment_registry.csv) · [Evaluation audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md)
 
-- Create a clean reproducible local environment in Cursor on Ubuntu
-- Document setup and execution steps
-- Test the original repository as-is
-- Run controlled experiments on:
-  - SSC models
-  - Prompting-based segmentation
-  - Model backbones and embedding choices
-  - LLM choices via OpenRouter
-  - Prompt schemas
-  - Labeling schemas
+To read the formatted report locally, clone the repository and open `docs/index.html` in a browser. It is self-contained and requires no API calls or external JavaScript. GitHub Pages deployment is not assumed.
 
-## Current Stage
+## Research question
 
-Phase 2 (smoke tests) completed. Environment preparation documented.
-Next: Phase 3 baseline execution.
+Can LLMs identify meaningful scene transitions in literary narratives without treating every minor action as a new scene? This project investigates sentence-level binary boundary classification, controlled prompt design, model selection, error analysis, and scaling to a German prose corpus.
 
-## Repository Structure
+## Key results (research in progress)
 
-```
-.
-├── README.md
-├── rule.md                  # Research logging rules (strict YAML version)
-├── requirements.txt         # Pinned deps (CUDA torch installed separately)
-├── docs/
-│   ├── planning/            # Roadmap and progress
-│   ├── setup/               # Environment setup
-│   ├── phases/              # Phase execution notes
-│   ├── prompting/           # Experiment reports
-│   ├── corpora/             # Corpus catalogs and cost estimates
-│   ├── reproducibility/     # Gap reviews
-│   └── reference/           # External papers
-├── research_log/
-│   ├── runs/                # Structured run notes (YAML frontmatter)
-│   ├── experiments/         # Experiment comparison notes
-│   ├── artifacts/           # Artifact descriptions
-│   ├── issues/              # Technical issue notes
-│   ├── decisions/           # Standardization decision notes
-│   ├── sync_notes/          # End-of-block Notion sync notes
-│   └── templates/           # Note templates for each type
-├── data/                    # Raw / interim / processed data
-├── outputs/                 # runs, review, analysis, reproduction
-├── src/                     # core, data, runners, review, prompts
-├── scripts/                 # data prep, evaluation, export, sweeps
-├── notebooks/               # Exploration notebooks
-├── tests/                   # Test scripts
-└── upstream/                # Cloned target repository (git-ignored)
+| Evidence | Finding |
+|---|---|
+| Input manifest | 327 dProse texts, 120,369 sentences (manifest counts independently checked) |
+| Prompt design | A–J screening and K–Q precision-focused variants; separate evaluation series |
+| Controlled July comparison | Prompt B → L: predicted borders 86 → 44 on two gold texts (21 gold borders); document-macro exact F1 0.378 → 0.584 |
+| Corpus production | Gemini Batch inference, retries, anomaly review and 40 neighbour-agreement patches reported |
+| Evaluation | One-to-one boundary matcher, strict index alignment, offline tests; historical tolerance scoring and export alignment limitations documented |
+
+The July B/L arithmetic agrees with reported per-document counts; original run predictions have not yet been independently recovered and rescored. dProse lacks gold scene labels, so production coverage is not accuracy. Small annotated development sets and stratified STSS results are not directly comparable with the original paper's benchmark. SSC and QLoRA runs are diagnostics rather than competitive supervised baselines.
+
+## Quick start: offline, no GPU or API key
+
+```bash
+git clone https://github.com/BakhturinaPolina/scene-segmentation-repro-lab.git
+cd scene-segmentation-repro-lab
+python -m unittest discover -s tests -p test_boundary_matching.py -v
+python -m src.eval.boundary_matching --help
 ```
 
-## Research Log
+Open `docs/index.html` in a browser. To regenerate the report with the tracked registry and manifest, run `node scripts/build_portfolio_report.mjs` (Node.js 18+). If updating evidence, pass its commit SHA as the first argument so links remain pinned to the correct source snapshot.
 
-All research activity is documented in `research_log/` using structured markdown notes with YAML frontmatter. See `rule.md` for the full specification.
+To re-evaluate saved outputs (substitute local files):
 
-The log is designed to sync with a Notion research hub. Each note type maps to a Notion database:
+```bash
+python -m src.eval.boundary_matching \
+  --pair Gaensemagd path/to/gold.csv path/to/review.jsonl \
+  --out outputs/analysis/model_rescore.json
+```
 
-| Note type | Folder | Notion target |
-|-----------|--------|---------------|
-| Run | `research_log/runs/` | Runs |
-| Experiment | `research_log/experiments/` | Experiments |
-| Artifact | `research_log/artifacts/` | Artifacts |
-| Issue | `research_log/issues/` | Issues |
-| Decision | `research_log/decisions/` | Decisions |
-| Sync note | `research_log/sync_notes/` | Roadmap / daily summary |
+See the [boundary matching audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md) for batch-mode invocation, coverage checks and limitations. The historical scorer is preserved; the new scorer does not silently replace published scores.
 
-## Environment
+## Navigate the research
+
+| Location | Purpose |
+|---|---|
+| [docs/index.html](docs/index.html) | Single-file portfolio narrative and visualizations |
+| [docs/reproducibility/](docs/reproducibility/) | Audits, benchmark evidence and reproducibility |
+| [docs/prompting/](docs/prompting/) | Prompt experiments and model comparisons |
+| [docs/corpora/](docs/corpora/) | Corpus selection, costs and manual review |
+| [src/prompts/](src/prompts/) | Prompt families A–Q and response schemas |
+| [src/runners/](src/runners/) | Prompting, batch inference and baseline runners |
+| [src/eval/](src/eval/) | Historical and one-to-one evaluators |
+| [scripts/](scripts/) | Data preparation, evaluation and report generation |
+| [research_log/](research_log/) | Structured runs, decisions, issues and artifacts |
+| [data/manifests/](data/manifests/) | Tracked input manifests and checksums |
+| [tests/](tests/) | Regression and evaluation tests |
+
+## Status and data availability
+
+The project progressed beyond smoke tests to STSS prompt screening, close-reading model selection, controlled Gemini Batch comparisons, corpus-scale processing, fine-tuning diagnostics and a December 2026 metric audit. Full recovery of original run predictions, independent held-out validation and paper-aligned benchmark reproduction remain open.
+
+Bulk corpora, annotations, API caches and training outputs are deliberately excluded from version control. The repository retains manifests, code, selected reports and structured logs. Obtain data and credentials separately, respecting access restrictions and licensing. Do not commit keys or collaborative raw annotations.
+
+## Full experiment environment
+
+### Environment
 
 Ubuntu 24.04 + Cursor IDE + **one** virtual environment (`.venv`) with CUDA PyTorch for finetune/eval and smoke tests.
 
@@ -80,7 +79,7 @@ Legacy `.venv-gpu` was removed (duplicate ~8.6 GB). Use `.venv` only.
 
 See `docs/setup/ENVIRONMENT_SETUP.md` for full details.
 
-## Quick Start
+### GPU / full experiment setup
 
 ```bash
 python3 -m venv .venv
@@ -89,7 +88,7 @@ pip install -r requirements.txt
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 ```
 
-### Verify GPU
+#### Verify GPU
 
 ```bash
 source .venv/bin/activate
@@ -99,7 +98,7 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 
 If `nvidia-smi` reports **Driver/library version mismatch**, reboot so the loaded kernel module matches the installed driver.
 
-## Working Directory
+### Working directory
 
 Commands that use the upstream code must run from the **clone root**:
 
@@ -109,3 +108,6 @@ python -c "import ssc.model; print('OK')"
 ```
 
 Running from the wrapper root will cause `ModuleNotFoundError: No module named 'ssc'`.
+
+
+For detailed reproducibility instructions, see [environment setup](docs/setup/ENVIRONMENT_SETUP.md), [project plan](docs/planning/PROJECT_PLAN.md), and [documentation index](docs/README.md). Historical research logging conventions are in [rule.md](rule.md).
