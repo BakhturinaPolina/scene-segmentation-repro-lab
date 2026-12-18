@@ -1,26 +1,29 @@
-# Literary Scene Segmentation: Prompt Engineering, Evaluation & Corpus-Scale NLP
+# Literary Scene Segmentation in German Prose
 
-Research workspace by Polina Bakhturina, extending [LSX-UniWue/scene-segmentation](https://github.com/LSX-UniWue/scene-segmentation) (Zehe, Fischer & Hotho, NAACL 2025).
+*Polina Bakhturina · Research in progress · Based on [Zehe, Fischer and Hotho (2025)](https://github.com/LSX-UniWue/scene-segmentation)*
 
-**[Research portfolio report (HTML source)](docs/index.html)** · [Experiment registry](docs/reproducibility/experiment_registry.csv) · [Evaluation audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md)
+**When does a new action warrant a new scene?** A scene can contain several actions. The task is to decide at each sentence whether the narrative has crossed a scene boundary. I tested how prompt wording affects this decision and built an evaluator that matches each predicted boundary to at most one annotated boundary and vice versa.
 
-To read the formatted report locally, clone the repository and open `docs/index.html` in a browser. It is self-contained and requires no API calls or external JavaScript. GitHub Pages deployment is not assumed.
+[Interactive report](docs/index.html) · [Experiment registry](docs/reproducibility/experiment_registry.csv) · [Evaluation audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md)
 
-## Research question
+Download the HTML file and open it in a browser. The report works offline.
 
-Can LLMs identify meaningful scene transitions in literary narratives without treating every minor action as a new scene? This project investigates sentence-level binary boundary classification, controlled prompt design, model selection, error analysis, and scaling to a German prose corpus.
+## What changed with the prompt?
 
-## Key results (research in progress)
+In a controlled comparison, Gemini 2.5 Pro processed the same two annotated texts with 12 sentences of context on each side. The texts contained **21 annotated boundaries** across 316 sentences.
 
-| Evidence | Finding |
-|---|---|
-| Input manifest | 327 dProse texts, 120,369 sentences (manifest counts independently checked) |
-| Prompt design | A–J screening and K–Q precision-focused variants; separate evaluation series |
-| Controlled July comparison | Prompt B → L: predicted borders 86 → 44 on two gold texts (21 gold borders); document-macro exact F1 0.378 → 0.584 |
-| Corpus production | Gemini Batch inference, retries, anomaly review and 40 neighbour-agreement patches reported |
-| Evaluation | One-to-one boundary matcher, strict index alignment, offline tests; historical tolerance scoring and export alignment limitations documented |
+| Prompt | Predicted boundaries | Precision | Recall | Exact F1 |
+|---|---:|---:|---:|---:|
+| B | 86 | 0.235 | 0.964 | 0.378 |
+| L | 44 | 0.428 | 0.929 | 0.584 |
 
-The July B/L arithmetic agrees with reported per-document counts; original run predictions have not yet been independently recovered and rescored. dProse lacks gold scene labels, so production coverage is not accuracy. Small annotated development sets and stratified STSS results are not directly comparable with the original paper's benchmark. SSC and QLoRA runs are diagnostics rather than competitive supervised baselines.
+Prompt L proposed 42 fewer boundaries. Precision rose while recall fell slightly. Even with L, the model proposed more than twice as many boundaries as the annotators marked.
+
+The scores average the two documents equally. The [original comparison](docs/prompting/EXCEL_GEMINI_BATCH_FAMILIES_REPORT.md) supports the arithmetic. The original predictions have yet to be recovered for independent rescoring. The small development sample limits generalization.
+
+## What scales to a larger corpus?
+
+The dProse input manifest covers **327 texts and 120,369 sentences**. Batch processing included retries, anomaly review and 40 reported corrections based on neighbouring predictions. The corpus lacks reference boundaries, so these counts describe coverage. Accuracy requires a separate annotated sample.
 
 ## Quick start: offline, no GPU or API key
 
@@ -31,7 +34,7 @@ python -m unittest discover -s tests -p test_boundary_matching.py -v
 python -m src.eval.boundary_matching --help
 ```
 
-Open `docs/index.html` in a browser. To regenerate the report with the tracked registry and manifest, run `node scripts/build_portfolio_report.mjs` (Node.js 18+). If updating evidence, pass its commit SHA as the first argument so links remain pinned to the correct source snapshot.
+To regenerate the report with the tracked registry and manifest, run `node scripts/build_portfolio_report.mjs` (Node.js 18+). If updating evidence, pass its commit SHA as the first argument so links remain pinned to the correct source snapshot.
 
 To re-evaluate saved outputs (substitute local files):
 
@@ -67,19 +70,7 @@ Bulk corpora, annotations, API caches and training outputs are deliberately excl
 
 ## Full experiment environment
 
-### Environment
-
-Ubuntu 24.04 + Cursor IDE + **one** virtual environment (`.venv`) with CUDA PyTorch for finetune/eval and smoke tests.
-
-| Environment | Purpose | Activation |
-|-------------|---------|------------|
-| `.venv` | Finetune, eval, smoke tests (CUDA) | `source .venv/bin/activate` |
-
-Legacy `.venv-gpu` was removed (duplicate ~8.6 GB). Use `.venv` only.
-
-See `docs/setup/ENVIRONMENT_SETUP.md` for full details.
-
-### GPU / full experiment setup
+The GPU experiments used Ubuntu 24.04 and a Python virtual environment.
 
 ```bash
 python3 -m venv .venv
@@ -100,10 +91,10 @@ If `nvidia-smi` reports **Driver/library version mismatch**, reboot so the loade
 
 ### Working directory
 
-Commands that use the upstream code must run from the **clone root**:
+For commands that import the upstream package, switch to the root of a separate upstream clone:
 
 ```bash
-cd upstream/scene-segmentation
+cd /path/to/scene-segmentation
 python -c "import ssc.model; print('OK')"
 ```
 
