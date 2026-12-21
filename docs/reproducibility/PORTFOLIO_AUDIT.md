@@ -30,3 +30,5 @@ Removed 26 tracked files from the current tree, including raw review payloads, p
 - `rule.md`
 
 The exporter now requires one-based consecutive gold/workbook indices and zero-based prediction indices, matching text, valid labels and successful parsing. It rejects missing rows rather than silently imputing NOBORDER. Historical exports are unchanged; regenerate from authorized raw inputs. Tests and CI execution still need verification. The boundary audit remains authoritative for diagnostic scores; no historical ranking has been recomputed. Full HTML, documents, manifests and research logs still require disclosure review. Existing license applies to original software, not third-party texts.
+
+Added five synthetic exporter regression tests and a CPU CI workflow for the boundary evaluator and exporter. The workflow also scans tracked text for common credential and privacy patterns and checks Python syntax. It does not certify copyright clearance or scan binary files/history. CI has not yet been observed completing. Historical research logs and plans remain at original paths pending dependency and disclosure review.

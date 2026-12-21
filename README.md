@@ -37,3 +37,5 @@ The full corpora, annotations and model outputs are excluded from the repository
 ## Evidence and release status
 
 Historical tolerant scores are not interchangeable with one-to-one F1. The [alignment audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md) documents an export indexing defect; historical rankings require aligned raw predictions for verification. The unlabelled dProse run measures production behaviour, not accuracy. See [public release audit](docs/reproducibility/PORTFOLIO_AUDIT.md) and [documentation index](docs/README.md).
+
+For a concise overview of the research workflow, see [research design](docs/research-design.md).
