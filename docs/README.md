@@ -38,3 +38,11 @@ docs/
 Historical `research_log/` notes may still cite old flat paths from before the `data/`, `docs/`, and `outputs/` layout changes.
 
 - [Public release and portfolio audit](reproducibility/PORTFOLIO_AUDIT.md)
+
+## Research reading order
+
+1. [Research design](research-design.md)
+2. [Corpus](corpus.md)
+3. [Evaluation](evaluation.md)
+4. [Large-scale inference](large-scale-inference.md)
+5. [Release audit](reproducibility/PORTFOLIO_AUDIT.md)

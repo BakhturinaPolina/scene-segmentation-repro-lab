@@ -8,7 +8,7 @@
         "/usr/bin/python3",
         "src/verify_data_manifest.py"
       ],
-      "cwd": "/home/polina/Documents/Cursor_Projects/scene-segmentation-research",
+      "cwd": "/home/REDACTED/Documents/Cursor_Projects/scene-segmentation-research",
       "exit_code": 0,
       "elapsed_seconds": 0.33,
       "status": "success"
@@ -23,7 +23,7 @@
         "tests/test_data_manifest.py",
         "-v"
       ],
-      "cwd": "/home/polina/Documents/Cursor_Projects/scene-segmentation-research",
+      "cwd": "/home/REDACTED/Documents/Cursor_Projects/scene-segmentation-research",
       "exit_code": 0,
       "elapsed_seconds": 0.47,
       "status": "success"
