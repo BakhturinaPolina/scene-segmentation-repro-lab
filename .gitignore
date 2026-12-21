@@ -100,3 +100,14 @@ outputs/review/**
 
 # OS files
 .DS_Store
+
+# Private raw review packages and model payloads
+/.cursor/
+/rule.md
+/outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/**
+!/outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/*/summary.json
+!/outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/*/review_schema.json
+/outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/predictions*
+/outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/job_meta.json
+*.pem
+*.key

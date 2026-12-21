@@ -1,6 +1,6 @@
 # Outputs layout
 
-Run artifacts grouped by purpose. Heavy directories are gitignored; selected review packages may be tracked.
+Run artifacts grouped by purpose. Heavy directories are gitignored; only selected aggregate summaries and schemas may be tracked; raw review packages and predictions are local-only.
 
 ```
 outputs/

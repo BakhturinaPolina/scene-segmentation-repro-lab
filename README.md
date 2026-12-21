@@ -33,3 +33,7 @@ python3 -m src.eval.boundary_matching \
 Both files must include `sentence_index` and `sentence_text_full`. By default, the CSV starts at index 1 and uses `ground_truth_label`. The JSONL starts at index 0 and uses `prediction_label` and `parse_ok`. Labels are `BORDER` or `NOBORDER`. The output reports scores with and without the first sentence.
 
 The full corpora, annotations and model outputs are excluded from the repository. Running new experiments requires separate data access and the [experiment environment](docs/setup/ENVIRONMENT_SETUP.md).
+
+## Evidence and release status
+
+Historical tolerant scores are not interchangeable with one-to-one F1. The [alignment audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md) documents an export indexing defect; historical rankings require aligned raw predictions for verification. The unlabelled dProse run measures production behaviour, not accuracy. See [public release audit](docs/reproducibility/PORTFOLIO_AUDIT.md) and [documentation index](docs/README.md).

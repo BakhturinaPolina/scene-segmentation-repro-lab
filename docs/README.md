@@ -36,3 +36,5 @@ docs/
 | Source paper (PDF) | [`reference/2025.naacl-long.500.pdf`](reference/2025.naacl-long.500.pdf) |
 
 Historical `research_log/` notes may still cite old flat paths from before the `data/`, `docs/`, and `outputs/` layout changes.
+
+- [Public release and portfolio audit](reproducibility/PORTFOLIO_AUDIT.md)

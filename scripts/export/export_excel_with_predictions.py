@@ -141,15 +141,12 @@ def build_lookup(
     pred_by_idx: dict[int, dict[str, Any]] = {}
     pred_by_text: dict[str, dict[str, Any]] = {}
     for row in review_rows:
-        idx_raw = clean(row.get("sentence_index"))
-        if idx_raw:
-            try:
-                pred_by_idx[int(float(idx_raw))] = row
-            except Exception:
-                pass
-        text_key = norm_text(row.get("sentence_text_full"))
-        if text_key and text_key not in pred_by_text:
-            pred_by_text[text_key] = row
+        idx = int(clean(row["sentence_index"])) + 1
+        if idx in pred_by_idx:
+            raise ValueError("Duplicate prediction index")
+        pred_by_idx[idx] = row
+    if len(pred_by_idx) != len(gold_rows):
+        raise ValueError("Gold and prediction lengths differ")
 
     gold_border_pos = [
         pos
@@ -160,28 +157,29 @@ def build_lookup(
     by_idx: dict[int, dict[str, Any]] = {}
     by_text: dict[str, dict[str, Any]] = {}
     for pos, row in enumerate(gold_rows):
-        idx = coerce_int(row.get("sentence_index"), fallback=pos)
+        idx = int(clean(row["sentence_index"]))
+        if idx != pos + 1:
+            raise ValueError("Expected consecutive one-based gold indices")
         text = clean(row.get("sentence_text_full"))
         gold_label = as_label(row.get("ground_truth_label"))
 
         pred_row = pred_by_idx.get(idx)
-        if pred_row is None and text:
-            pred_row = pred_by_text.get(norm_text(text))
-
-        if pred_row is None:
-            pred_label = "NOBORDER"
-            confidence = None
-            reason = ""
-        else:
-            pred_label = as_label(pred_row.get("prediction_label"))
-            confidence = parse_confidence(pred_row.get("raw_model_response"))
-            reason = parse_reason(pred_row.get("raw_model_response"))
+        if pred_row is None or not text or norm_text(text) != norm_text(pred_row.get("sentence_text_full")):
+            raise ValueError(f"Missing or misaligned prediction at sentence {idx}")
+        if pred_row.get("parse_ok") is not True:
+            raise ValueError(f"Invalid model response at sentence {idx}")
+        pred_label = clean(pred_row.get("prediction_label")).upper()
+        if pred_label not in {"BORDER", "NOBORDER"} or clean(row.get("ground_truth_label")).upper() not in {"BORDER", "NOBORDER"}:
+            raise ValueError(f"Invalid label at sentence {idx}")
+        confidence = parse_confidence(pred_row.get("raw_model_response"))
+        reason = parse_reason(pred_row.get("raw_model_response"))
 
         dist = None
         if pred_label == "BORDER":
             dist = nearest_distance(pos, gold_border_pos)
 
         enriched = {
+            "sentence_text_full": text,
             "ground_truth_label": gold_label,
             "predicted_label": pred_label,
             "prediction_confidence": confidence,
@@ -265,25 +263,19 @@ def main() -> int:
     include_confidence = review_has_confidence(review_rows)
     aligned_by_idx, aligned_by_text = build_lookup(gold_rows, review_rows)
 
+    if len(df) != len(gold_rows):
+        raise ValueError("Workbook and gold lengths differ")
     enriched_rows: list[dict[str, Any]] = []
     for pos, row in df.iterrows():
         row_dict = row.to_dict()
-        sentence_index = coerce_int(row_dict.get(sentence_id_col), fallback=pos)
+        sentence_index = int(clean(row_dict[sentence_id_col]))
+        if sentence_index != pos + 1:
+            raise ValueError("Expected consecutive one-based workbook indices")
         sentence_text = clean(row_dict.get(text_col))
 
         aligned = aligned_by_idx.get(sentence_index)
-        if aligned is None and sentence_text:
-            aligned = aligned_by_text.get(norm_text(sentence_text))
-
-        if aligned is None:
-            aligned = {
-                "ground_truth_label": "",
-                "predicted_label": "",
-                "prediction_confidence": None,
-                "prediction_reason": "",
-                "eval_status": "",
-                "distance_to_nearest_gold": None,
-            }
+        if aligned is None or norm_text(sentence_text) != norm_text(aligned["sentence_text_full"]):
+            raise ValueError(f"Workbook mismatch at sentence {sentence_index}")
 
         enriched = {
             **row_dict,
