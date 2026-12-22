@@ -2,7 +2,7 @@
 
 Date: 2026-05-16
 Track: prompting
-Scope: §5.2 of [docs/planning/PROJECT_PLAN.md](../planning/PROJECT_PLAN.md)
+Scope: STSS-Test-2 §5.2 prompting protocol
 Source Paper: [Zehe, Fischer, and Hotho, 2025 (NAACL Long Paper 500)](../reference/2025.naacl-long.500.pdf) and do not work with the code.
 
 ---
@@ -21,7 +21,7 @@ Source Paper: [Zehe, Fischer, and Hotho, 2025 (NAACL Long Paper 500)](../referen
 
 The paper's prompting experiments are described in §4.2 ("Llama – Generative Scene Segmentation"), §6.3 ("Llama – Generative Scene Segmentation"), §7.2 ("Llama – Generative Scene Segmentation"), and Appendix A.2.
 
-**Prompt template.** The paper used a single template, called No-CoT in Appendix A.2. The exact text shipped in the upstream code at [upstream/scene-segmentation/prompting/classify.py](../../upstream/scene-segmentation/prompting/classify.py) lines 34–39 is:
+**Prompt template.** The paper used a single template, called No-CoT in Appendix A.2. The exact text shipped in the upstream code at [upstream/scene-segmentation/prompting/classify.py](https://github.com/LSX-UniWue/scene-segmentation/blob/main/prompting/classify.py) lines 34–39 is:
 
 ```text
 Does the sentence in <sentence>...</sentence> introduce the beginning of a new
@@ -35,7 +35,7 @@ in any of these dimensions corresponds to a scenes change.
 
 The model is given each target sentence wrapped in `<sentence>...</sentence>` together with surrounding context on both sides, up to roughly 512 tokens total (paper §6.3). The model answers True/False and supplies a reason.
 
-A second template, "CoT-List", also exists in Appendix A.2 — it walks the model through narrative action, location, time, and characters one by one. But the paper only used CoT-List in the *fine-tuning* experiments, **not** in zero-shot prompting. The CoT-List text lives at [upstream/scene-segmentation/prompting/classify.py](../../upstream/scene-segmentation/prompting/classify.py) lines 41–51.
+A second template, "CoT-List", also exists in Appendix A.2 — it walks the model through narrative action, location, time, and characters one by one. But the paper only used CoT-List in the *fine-tuning* experiments, **not** in zero-shot prompting. The CoT-List text lives at [upstream/scene-segmentation/prompting/classify.py](https://github.com/LSX-UniWue/scene-segmentation/blob/main/prompting/classify.py) lines 41–51.
 
 **Models tested zero-shot.** Three Llama 3 sizes (`llama3:8b`, `llama3:70b`, `llama3.1:405b`) served via Ollama, and two OpenAI models (`gpt-4o-mini`, `gpt-4o`).
 
@@ -59,7 +59,7 @@ For an anchor inside STSS-Test-2 specifically (not zero-shot prompting), the pap
 
 ## 2. What we did
 
-Our §5.2 protocol is defined in [docs/planning/PROJECT_PLAN.md](../planning/PROJECT_PLAN.md) lines 210–319 and was executed end-to-end on 2026-05-15 (see [sync note](../../research_log/sync_notes/sync__2026-05-15__stss2-section52-campaign.md)). The three-phase structure was kept deliberately conservative — one factor changes between adjacent rows, low-performers are dropped before the next phase, and the headline number only comes from a "full" run on 892 sentences.
+Our §5.2 protocol is defined in the internal project plan lines 210–319 and was executed end-to-end on 2026-05-15 (see [sync note](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/sync_notes/sync__2026-05-15__stss2-section52-campaign.md)). The three-phase structure was kept deliberately conservative — one factor changes between adjacent rows, low-performers are dropped before the next phase, and the headline number only comes from a "full" run on 892 sentences.
 
 ```mermaid
 flowchart TD
@@ -93,9 +93,9 @@ The full text of the winning family B is at [src/prompts/B_zero_shot_json.txt](.
 - `nvidia/nemotron-3-super-120b-a12b:free` (120B Mixture-of-Experts, ~12B active parameters)
 - `openai/gpt-oss-120b:free` (dense 120B)
 
-Eight other free models were dropped before Phase B for reasons unrelated to scene segmentation quality (rate limits and reasoning-token saturation). The catalogue is in [issue__api__openrouter-free-inventory-phase-b-constraint.md](../../research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md).
+Eight other free models were dropped before Phase B for reasons unrelated to scene segmentation quality (rate limits and reasoning-token saturation). The catalogue is in [issue__api__openrouter-free-inventory-phase-b-constraint.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md).
 
-**Decoding controls** (held constant unless the variable was the one under test): temperature 0, top_p 1.0, seed 1337, max_tokens 256, context window 409 tokens (the same `512 × 0.8` budget used in the upstream code at [classify.py](../../upstream/scene-segmentation/prompting/classify.py) line 25), `reasoning=low`, and `response_format=json_schema` with [src/prompts/json_schema_label_reason.json](../../src/prompts/json_schema_label_reason.json) where the family supports it.
+**Decoding controls** (held constant unless the variable was the one under test): temperature 0, top_p 1.0, seed 1337, max_tokens 256, context window 409 tokens (the same `512 × 0.8` budget used in the upstream code at [classify.py](https://github.com/LSX-UniWue/scene-segmentation/blob/main/prompting/classify.py) line 25), `reasoning=low`, and `response_format=json_schema` with [src/prompts/json_schema_label_reason.json](../../src/prompts/json_schema_label_reason.json) where the family supports it.
 
 **Plain-English glossary.**
 
@@ -124,7 +124,7 @@ Eight other free models were dropped before Phase B for reasons unrelated to sce
 | Upstream `prompt_classify` + Nemotron-Super-120B (April baseline) | 0.753 | 0.761 | 0.792 |
 | **Family B + Nemotron-Super-120B + `reasoning=off` (updated §5.2 winner)** | **0.773** | **0.794** | **0.830** |
 
-Source files: [run_20260408_prompting_nemotron_stratified](../../research_log/experiments/experiment__prompting__model__free-120b-comparison.md) for the April baseline; [run_20260515_stss2_prompting_phase_c_baseline_and_factors](../../research_log/runs/2026-05-15__prompting__experiment__stss2-phase-c-baseline-and-factors.md) for the phase-C factor sweep; [run_20260516_stss2_prompting_e6_roff_full_paid_resume](../../research_log/runs/2026-05-16__prompting__experiment__stss2-e6-roff-full-paid-resume.md) for full-scope E6 confirmation.
+Source files: [run_20260408_prompting_nemotron_stratified](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/experiments/experiment__prompting__model__free-120b-comparison.md) for the April baseline; [run_20260515_stss2_prompting_phase_c_baseline_and_factors](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/runs/2026-05-15__prompting__experiment__stss2-phase-c-baseline-and-factors.md) for the phase-C factor sweep; [run_20260516_stss2_prompting_e6_roff_full_paid_resume](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/runs/2026-05-16__prompting__experiment__stss2-e6-roff-full-paid-resume.md) for full-scope E6 confirmation.
 
 ### 3.3 Paper's BERT anchor on the same slice we evaluate (Table 1, STSS-Test-2 only, relaxed F1 at tolerance 3)
 
@@ -148,7 +148,7 @@ We are not claiming that "our 0.83 beats the paper's 0.45". Five things differ.
 - **Test set.** The paper averages over Test-Full (STSS-Test-1 dime novels + STSS-Test-2 high literature + OOD-Test Harry Potter / Hänsel und Gretel). We only have STSS-Test-2 — two novels, ~11,000 sentences. The paper itself notes (§7.1) that high-literature texts are the hardest for BERT models. Direction of the bias is unknown for prompting.
 - **Models.** Paper: Llama 3 family + GPT-4o family. Ours: Nemotron-Super-120B free + gpt-oss-120b free. Zero overlap. The capability frontier moved between 2024-08 (paper's GPT-4o snapshot) and 2026-05 (our run date).
 - **Prompt template.** The paper used one No-CoT template, identical for all five models. We swept ten different prompt shapes and picked the winner per model.
-- **Output enforcement.** We used OpenRouter's `response_format=json_schema` to force valid JSON; the paper relied on free-text "True"/"False" parsing with up to 10 retries (see [classify.py](../../upstream/scene-segmentation/prompting/classify.py) lines 141–159).
+- **Output enforcement.** We used OpenRouter's `response_format=json_schema` to force valid JSON; the paper relied on free-text "True"/"False" parsing with up to 10 retries (see [classify.py](https://github.com/LSX-UniWue/scene-segmentation/blob/main/prompting/classify.py) lines 141–159).
 - **Sampling scope.** Paper evaluates every sentence in Test-Full; we evaluate every sentence in STSS-Test-2 only.
 
 The metric definition itself (relaxed F1 at tolerance t) and the decoding philosophy (temperature 0, deterministic seed where supported) are the same.
@@ -176,7 +176,7 @@ Phase A ran ten prompt families on the same model, same data, same decoding cont
 | 9 | J | two-stage classify-after-analysis | 0.548 |
 | 10 | H | localization over a short chunk | 0.111 |
 
-(Pilot scope, 60 sentences. Full Phase A table: [run_20260515_stss2_prompting_phase_a_family_sweep_nemotron](../../research_log/runs/2026-05-15__prompting__experiment__stss2-phase-a-family-sweep-nemotron.md).)
+(Pilot scope, 60 sentences. Full Phase A table: [run_20260515_stss2_prompting_phase_a_family_sweep_nemotron](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/runs/2026-05-15__prompting__experiment__stss2-phase-a-family-sweep-nemotron.md).)
 
 In words: the model already knows what a scene boundary is. Adding rubrics, chain-of-thought, or examples did not help and usually hurt. The paper's intuition that "Chain of Thought reasoning is very beneficial" (§7.2 last paragraph, about fine-tuning) does not transfer to zero-shot prompting in our setting.
 
@@ -206,11 +206,11 @@ In April we observed that the pilot F1 (60 sentences) exactly matched the full F
 | Pilot | 60 | 0.864 | 0.867 | 0.862 |
 | Full | 892 | 0.774 | 0.754 | 0.763 |
 
-The pilot overstated the full-data F1 by **0.099 absolute** ([decision note](../../research_log/decisions/decision__pilot-vs-full-and-reasoning-off-candidate.md)). Pilot estimates are still useful for *ranking* prompt families and models against each other, but they cannot be reported as headline numbers. The paper uses full Test-Full only and so does not hit this trap, but the gap matters for anyone trying to reproduce zero-shot prompting work on a budget.
+The pilot overstated the full-data F1 by **0.099 absolute** ([decision note](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/decisions/decision__pilot-vs-full-and-reasoning-off-candidate.md)). Pilot estimates are still useful for *ranking* prompt families and models against each other, but they cannot be reported as headline numbers. The paper uses full Test-Full only and so does not hit this trap, but the gap matters for anyone trying to reproduce zero-shot prompting work on a budget.
 
 ### 5.5 The free-tier model inventory is the real bottleneck right now
 
-§5.2 specified 3–5 pinned free models for Phase B. Only 2 of 10 candidates actually ran the locked controls within budget ([issue note](../../research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md)):
+§5.2 specified 3–5 pinned free models for Phase B. Only 2 of 10 candidates actually ran the locked controls within budget ([issue note](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md)):
 
 - 4 models on the Venice provider routing returned sustained HTTP 429.
 - 2 reasoning-capable models saturated the 256-token reply budget with chain-of-thought tokens and never emitted final content.
@@ -229,7 +229,7 @@ We see the same shape:
 - Phase A winner (family B), pilot: F1@0 = 0.862, F1@1 = 0.877, F1@3 = 0.891. Tolerance lifts F1 by 0.029.
 - Full-stratified headline: F1@0 = 0.763, F1@1 = 0.784, F1@3 = 0.830. Tolerance lifts F1 by 0.067.
 
-When we ran the post-hoc error tagger [src/error_tag_review.py](../../src/error_tag_review.py) over the pilot output of the winning combination, **every one of the 8 errors (4 false positives + 4 false negatives)** was tagged `near_correct_boundary` — i.e. the model "sees" the scene boundary but places it within 1–3 sentences of the gold label. This is the same failure mode the paper describes for its best supervised model (§7.1, false-positive analysis, Appendix A.6: "Border predicted slightly too early", "The scene started several sentences earlier", "A new location is reached after a short time", and so on).
+When we ran the post-hoc error tagger [src/error_tag_review.py](../../src/review/error_tag_review.py) over the pilot output of the winning combination, **every one of the 8 errors (4 false positives + 4 false negatives)** was tagged `near_correct_boundary` — i.e. the model "sees" the scene boundary but places it within 1–3 sentences of the gold label. This is the same failure mode the paper describes for its best supervised model (§7.1, false-positive analysis, Appendix A.6: "Border predicted slightly too early", "The scene started several sentences earlier", "A new location is reached after a short time", and so on).
 
 ---
 
@@ -251,22 +251,22 @@ Paper:
 
 Upstream code:
 
-- [upstream/scene-segmentation/prompting/classify.py](../../upstream/scene-segmentation/prompting/classify.py) — the upstream `prompt_classify` and `prompt_classify_cot` strings (lines 34–51), context-window construction (lines 93–111), and retry loop (lines 141–159).
+- [upstream/scene-segmentation/prompting/classify.py](https://github.com/LSX-UniWue/scene-segmentation/blob/main/prompting/classify.py) — the upstream `prompt_classify` and `prompt_classify_cot` strings (lines 34–51), context-window construction (lines 93–111), and retry loop (lines 141–159).
 
 Our research log:
 
-- Campaign experiment: [research_log/experiments/experiment__prompting__stss2-section52-campaign.md](../../research_log/experiments/experiment__prompting__stss2-section52-campaign.md)
-- Phase A run: [research_log/runs/2026-05-15__prompting__experiment__stss2-phase-a-family-sweep-nemotron.md](../../research_log/runs/2026-05-15__prompting__experiment__stss2-phase-a-family-sweep-nemotron.md)
-- Phase B run: [research_log/runs/2026-05-15__prompting__experiment__stss2-phase-b-2models-pinned.md](../../research_log/runs/2026-05-15__prompting__experiment__stss2-phase-b-2models-pinned.md)
-- Phase C run: [research_log/runs/2026-05-15__prompting__experiment__stss2-phase-c-baseline-and-factors.md](../../research_log/runs/2026-05-15__prompting__experiment__stss2-phase-c-baseline-and-factors.md)
-- E6 full completion (non-free resume): [research_log/runs/2026-05-16__prompting__experiment__stss2-e6-roff-full-paid-resume.md](../../research_log/runs/2026-05-16__prompting__experiment__stss2-e6-roff-full-paid-resume.md)
-- Inventory issue: [research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md](../../research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md)
-- Pilot-vs-full + reasoning-off decision: [research_log/decisions/decision__pilot-vs-full-and-reasoning-off-candidate.md](../../research_log/decisions/decision__pilot-vs-full-and-reasoning-off-candidate.md)
-- April model comparison: [research_log/experiments/experiment__prompting__model__free-120b-comparison.md](../../research_log/experiments/experiment__prompting__model__free-120b-comparison.md)
-- Sync note: [research_log/sync_notes/sync__2026-05-15__stss2-section52-campaign.md](../../research_log/sync_notes/sync__2026-05-15__stss2-section52-campaign.md)
+- Campaign experiment: [research_log/experiments/experiment__prompting__stss2-section52-campaign.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/experiments/experiment__prompting__stss2-section52-campaign.md)
+- Phase A run: [research_log/runs/2026-05-15__prompting__experiment__stss2-phase-a-family-sweep-nemotron.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/runs/2026-05-15__prompting__experiment__stss2-phase-a-family-sweep-nemotron.md)
+- Phase B run: [research_log/runs/2026-05-15__prompting__experiment__stss2-phase-b-2models-pinned.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/runs/2026-05-15__prompting__experiment__stss2-phase-b-2models-pinned.md)
+- Phase C run: [research_log/runs/2026-05-15__prompting__experiment__stss2-phase-c-baseline-and-factors.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/runs/2026-05-15__prompting__experiment__stss2-phase-c-baseline-and-factors.md)
+- E6 full completion (non-free resume): [research_log/runs/2026-05-16__prompting__experiment__stss2-e6-roff-full-paid-resume.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/runs/2026-05-16__prompting__experiment__stss2-e6-roff-full-paid-resume.md)
+- Inventory issue: [research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/issues/issue__api__openrouter-free-inventory-phase-b-constraint.md)
+- Pilot-vs-full + reasoning-off decision: [research_log/decisions/decision__pilot-vs-full-and-reasoning-off-candidate.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/decisions/decision__pilot-vs-full-and-reasoning-off-candidate.md)
+- April model comparison: [research_log/experiments/experiment__prompting__model__free-120b-comparison.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/experiments/experiment__prompting__model__free-120b-comparison.md)
+- Sync note: [research_log/sync_notes/sync__2026-05-15__stss2-section52-campaign.md](https://github.com/BakhturinaPolina/scene-segmentation-repro-lab/blob/ed1701386bb04dcbab5fcf758e3c382ca4987e24/research_log/sync_notes/sync__2026-05-15__stss2-section52-campaign.md)
 
 Prompt templates (this repository):
 
 - [src/prompts/B_zero_shot_json.txt](../../src/prompts/B_zero_shot_json.txt) — the winning family
 - [src/prompts/](../../src/prompts/) — all ten templates A–J and the JSON schemas
-- [src/error_tag_review.py](../../src/error_tag_review.py) — post-hoc error tagger used in §6
+- [src/error_tag_review.py](../../src/review/error_tag_review.py) — post-hoc error tagger used in §6

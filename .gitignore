@@ -15,10 +15,11 @@ dist/
 # Jupyter
 .ipynb_checkpoints/
 
-# IDE
+# IDE and local agent files
 .vscode/
-.cursor/*
-!.cursor/rules/
+.idea/
+.cursor/
+.portfolio-local/
 
 # Upstream clone (separate git repo)
 upstream/
@@ -26,6 +27,8 @@ upstream/
 # Environment / secrets
 .env
 .env.*
+*.pem
+*.key
 
 # Local-only artifacts
 unsloth_compiled_cache/
@@ -42,11 +45,11 @@ htmlcov/
 *.log
 logs/
 
-# Large run artifacts (regenerable; paths documented in research_log)
+# Large run artifacts
 **/batch_requests.jsonl
 **/all_sentences.csv
 
-# Data — ignore all bulk artifacts; track layout docs (.md), .gitkeep, and small manifest JSON
+# Data — ignore bulk artifacts; track layout docs, keep files and small manifests
 data/**
 !data/**/
 !data/**/*.md
@@ -56,58 +59,47 @@ data/manifests/*
 !data/manifests/.gitkeep
 !data/manifests/**/*.json
 
-# Run outputs (keep structure, ignore contents)
+# Run outputs
 outputs/artifacts/*
 !outputs/artifacts/.gitkeep
-!outputs/artifacts/figures/.gitkeep
-!outputs/artifacts/logs/.gitkeep
-!outputs/artifacts/predictions/.gitkeep
 outputs/analysis/*
 !outputs/analysis/.gitkeep
 outputs/runs/*
 !outputs/runs/.gitkeep
-# Heavy training checkpoints and API caches (paths still documented in research_log)
 outputs/runs/ssc/
 outputs/runs/llama/
 outputs/runs/prompting/
-!outputs/runs/dprose_batch/
-outputs/runs/dprose_batch/*
-!outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/
-!outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/pilot_summary.json
-!outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/predictions.jsonl
-!outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/job_meta.json
-!outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/predictions_readable.csv
-!outputs/runs/dprose_batch/dprose-full-corpus/
-outputs/runs/dprose_batch/dprose-full-corpus/*
-!outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/
-outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/*
-!outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/final_report.md
-# Review outputs: ignore all by default; keep only selected package trackable
 outputs/review/**
 !outputs/review/markdown/
 !outputs/review/markdown/.gitkeep
 !outputs/review/packages/
 !outputs/review/packages/.gitkeep
-!outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/
-!outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/**
 !outputs/review/excel/
 !outputs/review/excel/.gitkeep
+!outputs/runs/dprose_batch/
+outputs/runs/dprose_batch/*
+!outputs/runs/dprose_batch/dprose-full-corpus/
+outputs/runs/dprose_batch/dprose-full-corpus/*
+!outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/
+outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/*
+!outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/final_report.md
 
-# Explicitly keep key planning/manifest files tracked
-!docs/planning/PROJECT_PLAN.md
-!docs/prompting/PROMPTING_RESULTS_REPORT.md
-!docs/reference/2025.naacl-long.500.pdf
+# Internal research archive retained locally, not in the public tree
+research_log/
+rule.md
+review/
+notebooks/
+outputs/reproduction/
+docs/planning/
+docs/phases/
+docs/index.html
+docs/corpora/DPROSE_CORPUS_SPOT_CHECKS_EDIT.md
+docs/corpora/report_automatic_scene_segmentation/
+docs/prompting/NEMOTRON_MEMO.md
+docs/prompting/PERFORMANCE_NOTE.md
+docs/prompting/EXPERIMENT_PERFORMANCE_REPORT.md
+docs/reproducibility/REPRODUCIBILITY_GAP_REVIEW.md
+
 
 # OS files
 .DS_Store
-
-# Private raw review packages and model payloads
-/.cursor/
-/rule.md
-/outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/**
-!/outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/*/summary.json
-!/outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/*/review_schema.json
-/outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/predictions*
-/outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/job_meta.json
-*.pem
-*.key

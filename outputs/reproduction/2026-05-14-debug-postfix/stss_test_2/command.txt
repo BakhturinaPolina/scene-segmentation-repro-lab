@@ -1,1 +1,0 @@
-src/reproduce_stss_test_2.py --date 2026-05-14-debug-postfix --heavy_timeout_seconds 60

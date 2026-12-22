@@ -1,41 +1,87 @@
-# Literary Scene Segmentation in German Prose
+# Automatic Scene Segmentation of Literary Narratives
 
-This project evaluates how well large language models can divide German literary narratives into scenes. Given a sentence and its surrounding context, the model decides whether the sentence begins a new scene. A central challenge is distinguishing a change of scene from a new action within the same scene.
+When does a new scene begin? This project investigates how large language models identify scene transitions in literary narratives, distinguishing a change of scene from a smaller event inside a continuous scene. The pipeline classifies candidate scene starts at sentence level, scores those predictions against human annotations, and then applies the selected production configuration to a large unlabelled German prose collection.
 
-The repository extends the [scene segmentation research by Zehe, Fischer and Hotho](https://github.com/LSX-UniWue/scene-segmentation) with prompt experiments, a boundary evaluator and a batch processing pipeline for longer collections of prose.
+The principal challenge is over-segmentation: a model can treat ordinary dialogue turns, compressed plot beats or consecutive actions as new scenes. The study therefore combines model comparison, a custom boundary evaluator, large-scale batch inference, qualitative inspection and a controlled prompt-optimisation experiment.
 
-## Experimental design
+**[Explore the Interactive Research Report](https://bakhturinapolina.github.io/scene-segmentation-repro-lab/)**
 
-**Prompt evaluation.** On annotated texts, the experiments vary the instructions and context supplied to the model. Precision measures how often a proposed boundary agrees with the annotation. Recall measures how many annotated boundaries the model finds. Reporting both makes it possible to distinguish excessive splitting from missed transitions.
+## Data
 
-**Boundary matching.** The evaluator first checks that the reference and prediction files contain the same text at each sentence index. It then scores exact matches and matches within a tolerance of one or more sentences. Each reference boundary can receive credit only once, even when several predictions fall nearby.
+Two dataset scopes are used. The smaller annotated set supports evaluation and model comparison. The larger application corpus is unlabelled, so it measures prediction behaviour rather than accuracy.
 
-**Corpus processing.** The batch pipeline tracks requests, retries failed predictions and flags passages for review. The dProse collection contains 327 texts and 120,369 sentences. It has no reference scene boundaries, so performance estimates come from the smaller annotated datasets.
+| Dataset | Scale | Purpose |
+|---|---|---|
+| Annotated German narratives | 3 texts, 348 sentences, 26 annotated scene starts | Evaluation and model comparison |
+| dProse corpus | 327 texts, 120,369 sentences | Large-scale application and analysis of model behaviour |
 
-The [research report](docs/index.html) summarizes the experiments. Some earlier runs survive only as aggregate scores. The [evaluation audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md) identifies which comparisons can be independently rescored.
+The first sentence of each annotated text is counted as a scene start. Complete annotation provenance and individual text descriptions are in the [interactive report](https://bakhturinapolina.github.io/scene-segmentation-repro-lab/) and [corpus notes](docs/corpus.md).
 
-## Run the evaluator
+## Methodology
 
-The evaluation code uses the Python standard library. Run the tests from the repository root without a GPU, model credentials or corpus files.
+### LLM-Based Scene Boundary Detection
+
+The pipeline processes each narrative sentence by sentence, builds a surrounding context window and asks the model for a structured boundary label. Prompt families operationalise different definitions of narrative discontinuity. Family B, used for model selection and the full-corpus run, treats a new scene as a significant change in time, place, characters or ongoing action. Later prompt variants, including Strict L, require a major break and instruct the model to prefer continuity when in doubt.
+
+### Boundary Evaluation and Model Selection
+
+Model configurations are compared with exact matching and with tolerant matching that accepts nearby sentence placements. Historical relaxed scores used an earlier convention that could ignore extra predictions close to an annotated boundary. The custom Python [one-to-one matcher](src/eval/boundary_matching.py) pairs each annotated start with at most one prediction, so several nearby guesses cannot all receive credit for the same transition. Implementation details and the alignment audit are in the [evaluation notes](docs/evaluation.md) and [boundary-matching audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md).
+
+### Large-Scale Inference
+
+The selected production configuration, Gemini 2.5 Pro with Family B, was applied to the 327 unlabelled dProse texts through the Gemini Batch API. The batch pipeline records request status, retries failed predictions and finally remediates remaining unparsed sentences. Coverage after remediation is not an accuracy measurement.
+
+### Error Analysis and Prompt Optimisation
+
+Predicted boundary rates, short inferred scenes and consecutive scene starts motivated manual inspection of narrative passages. That inspection, together with the annotated error counts, led to a controlled comparison of alternative prompt definitions on two annotated texts and a follow-up comparison on four unlabelled dProse texts.
+
+## Main Findings
+
+### Evaluation and Model Selection
+
+On the three annotated narratives, Gemini 2.5 Pro with reasoning enabled achieved the best historical relaxed macro F1 of 0.81, while Claude Opus 4 achieved the best exact macro F1 of 0.51. The preferred model therefore depends on whether approximate or exact boundary placement is prioritised. These historical relaxed scores use the earlier evaluation convention, not the subsequently developed one-to-one matcher. The five-configuration comparison is in the [interactive report](https://bakhturinapolina.github.io/scene-segmentation-repro-lab/) and [model-selection notes](docs/model-selection.md).
+
+### Large-Scale Corpus Application
+
+Across 327 unlabelled narratives, the median per-text predicted boundary rate was 24%, and the average per-text share of inferred scenes spanning one or two sentences was 54%. These patterns motivated further investigation of potential over-segmentation. They are predicted segmentation patterns, not verified error rates. dProse has no gold scene labels.
+
+### Qualitative Analysis
+
+Manual inspection identified narrative structures that challenge the distinction between scene transitions and smaller events, including sustained dialogue, compressed narration and sequences of consecutive actions. The complete cause taxonomy and passage-level evidence are in the [interactive report](https://bakhturinapolina.github.io/scene-segmentation-repro-lab/) and [qualitative notes](docs/corpora/DPROSE_BORDER_RATE_CAUSE_TYPES.md).
+
+### Prompt Optimisation
+
+A stricter operational definition of scene boundaries considerably reduced extra predictions while maintaining high recall.
+
+| Metric | Baseline B | Strict L |
+|---|---:|---:|
+| Exact macro F1 | 0.378 | 0.584 |
+| False positives | 66 | 25 |
+| Macro recall | 0.964 | 0.929 |
+
+This controlled experiment used two annotated narratives. Precision, recall and F1 are macro-averaged over those texts; the false-positive counts are aggregated. A follow-up comparison on four unlabelled dProse texts found that Strict L produced approximately 35% fewer predicted scene starts. That unlabelled comparison demonstrates a change in prediction behaviour, not a verified accuracy improvement. Strict L was not used for the complete 327-text production run.
+
+## Reproducibility
+
+The public repository includes the prompt definitions, the offline boundary evaluator, the batch-processing implementation, evaluation tests and supporting experiment documentation. The evaluator tests run without a GPU, API key or corpus files:
 
 ```bash
-python3 -m unittest discover -s tests -p 'test_boundary_matching.py'
+python -m unittest discover -s tests -p 'test_boundary_matching.py'
 ```
 
-To score a document, supply its identifier, reference CSV and prediction JSONL file.
+The complete corpora, restricted annotations and historical raw model outputs are not included. The repository therefore supports inspection of methods and selected evidence, but not independent reconstruction of every historical run from public files alone. Setup details are in [environment notes](docs/setup/ENVIRONMENT_SETUP.md).
 
-```bash
-python3 -m src.eval.boundary_matching \
-  --pair story gold.csv predictions.jsonl \
-  --out scores.json
-```
+## Repository Navigation
 
-Both files must include `sentence_index` and `sentence_text_full`. By default, the CSV starts at index 1 and uses `ground_truth_label`. The JSONL starts at index 0 and uses `prediction_label` and `parse_ok`. Labels are `BORDER` or `NOBORDER`. The output reports scores with and without the first sentence.
+| Location | Purpose |
+|---|---|
+| [src/](src/) | Pipeline, prompts, runners and evaluators |
+| [src/prompts/](src/prompts/) | Prompt families, including Baseline B and Strict L |
+| [src/eval/boundary_matching.py](src/eval/boundary_matching.py) and [tests/](tests/) | One-to-one evaluation and regression tests |
+| [docs/](docs/) | Corpus, evaluation, inference and reproducibility documentation |
+| [outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/final_report.md](outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/final_report.md) | Production corpus summary |
+| [Interactive research report](https://bakhturinapolina.github.io/scene-segmentation-repro-lab/) | Full narrative, figures and qualitative analysis |
 
-The full corpora, annotations and model outputs are excluded from the repository. Running new experiments requires separate data access and the [experiment environment](docs/setup/ENVIRONMENT_SETUP.md).
+## Research Context
 
-## Evidence and release status
-
-Historical tolerant scores are not interchangeable with one-to-one F1. The [alignment audit](docs/reproducibility/BOUNDARY_MATCHING_AUDIT.md) documents an export indexing defect; historical rankings require aligned raw predictions for verification. The unlabelled dProse run measures production behaviour, not accuracy. See [public release audit](docs/reproducibility/PORTFOLIO_AUDIT.md) and [documentation index](docs/README.md).
-
-For a concise overview of the research workflow, see [research design](docs/research-design.md).
+The work extends the scene-segmentation task and upstream implementation of [Zehe, Fischer and Hotho (NAACL 2025)](https://aclanthology.org/2025.naacl-long.500/). Scores from that paper are not directly comparable with the annotated German narratives used here, because the corpora, sampling and evaluation settings differ. See [LICENSE](LICENSE) for the original software license. Third-party texts, annotations and the source paper remain under their own terms.

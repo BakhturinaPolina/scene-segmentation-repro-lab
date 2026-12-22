@@ -19,7 +19,7 @@ if str(_SRC_ROOT) not in sys.path:
 
 from core.workflow_runtime import output_dir_for, project_root, write_repro_files
 
-DEBUG_LOG_PATH = Path("/home/polina/Documents/Cursor_Projects/scene-segmentation-research/.cursor/debug-efbea3.log")
+DEBUG_LOG_PATH = Path(__file__).resolve().parents[2] / ".cursor" / "debug-efbea3.log"
 DEBUG_SESSION_ID = "efbea3"
 
 

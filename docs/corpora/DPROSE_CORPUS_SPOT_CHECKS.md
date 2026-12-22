@@ -10,7 +10,7 @@ Related:
 
 - [DPROSE_PILOT_SANITY_CHECK.md](./DPROSE_PILOT_SANITY_CHECK.md) — pre-scale pilot (3 books)
 - [DPROSE_COST_ESTIMATE.md](./DPROSE_COST_ESTIMATE.md) — cost model and wave budgeting
-- Plan: `.cursor/plans/dprose_full_corpus_run_ee81d741.plan.md`
+- Production summary: [`final_report.md`](../../outputs/runs/dprose_batch/dprose-full-corpus/final_outputs/final_report.md)
 
 No gold labels exist for dProse. Spot-checks validate **pipeline health** (parse rate, batch success, cost) and **label plausibility** (border rate, over-segmentation signals, text-aligned reasoning)—not accuracy against human scene boundaries.
 
@@ -1369,7 +1369,7 @@ The 3 keys skipped on the first apply (`dprose_435:211`, `dprose_1925:144`, `dpr
 **Manifest:** `data/manifests/dprose_family_L_spot_rerun.json`  
 **Config:** identical to production (`gemini-2.5-pro` batch, `context_sentences=12`, `temperature=0`, `max_output_tokens=2048`, `thinking_budget=-1`, `json_schema_label_reason.json`) — only prompt family = **L**.  
 **Cost:** $4.19 / 941 sentences; parse-ok 939/941 (99.8%).  
-**Run note:** [`research_log/runs/2026-07-22__prompting__experiment__dprose-familyL-spot-rerun.md`](../../research_log/runs/2026-07-22__prompting__experiment__dprose-familyL-spot-rerun.md)  
+**Run note:** [prompt-optimisation notes](../prompting/PROMPT_OPTIMISATION.md)  
 **Comparison:** `B_vs_L_comparison.json` (via `scripts/evaluation/compare_dprose_B_vs_L.py`)
 
 ### Texts chosen (deliberately non-representative)

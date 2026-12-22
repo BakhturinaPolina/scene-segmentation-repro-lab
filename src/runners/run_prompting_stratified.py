@@ -147,9 +147,9 @@ DEFAULT_MAX_RATE_LIMIT_RETRIES = 40
 DEFAULT_MAX_CONSECUTIVE_RATE_LIMITS = 8
 DEFAULT_RATE_LIMIT_BURST_THRESHOLD = 5
 DEFAULT_RATE_LIMIT_COOLDOWN_SEC = 180
-DEBUG_LOG_PATH = Path("/home/polina/Documents/Cursor_Projects/scene-segmentation-research/.cursor/debug-a7f45b.log")
+DEBUG_LOG_PATH = Path(__file__).resolve().parents[2] / ".cursor" / "debug-a7f45b.log"
 DEBUG_SESSION_ID = "a7f45b"
-AGENT_DEBUG_LOG_PATH = Path("/home/polina/Documents/Cursor_Projects/scene-segmentation-research/.cursor/debug-d978b4.log")
+AGENT_DEBUG_LOG_PATH = Path(__file__).resolve().parents[2] / ".cursor" / "debug-d978b4.log"
 AGENT_DEBUG_SESSION_ID = "d978b4"
 
 _RETRY_AFTER_JSON_RE = re.compile(

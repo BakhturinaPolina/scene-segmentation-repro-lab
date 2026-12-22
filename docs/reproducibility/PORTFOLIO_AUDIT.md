@@ -1,38 +1,33 @@
-# Public release audit
+# Public Release Audit
 
-Removed 26 tracked files from the current tree, including raw review payloads, pilot predictions, job metadata and local agent instructions. Aggregate summaries and schemas remain. Preserve authorized local copies before pulling. Git history is not rewritten. Removed paths:
+Date: 2026-12-22
 
-- `.cursor/rules/research-logging.mdc`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/de_for_review/command.txt`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/de_for_review/config.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/de_for_review/results.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/de_for_review/review.jsonl`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/de_for_review/review_simple.csv`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/de_for_review/review_simple.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/de_for_review/review_simple_human_label.csv`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/en_for_review/command.txt`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/en_for_review/config.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/en_for_review/results.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/en_for_review/review.jsonl`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/en_for_review/review_simple.csv`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/en_for_review/review_simple.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/en_for_review/review_simple_human_label.csv`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/ru_for_review/command.txt`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/ru_for_review/config.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/ru_for_review/results.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/ru_for_review/review.jsonl`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/ru_for_review/review_simple.csv`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/ru_for_review/review_simple.json`
-- `outputs/review/packages/prompting_rawtxt_nonfree_familyB_reasoning-off_2026-05-16/ru_for_review/review_simple_human_label.csv`
-- `outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/job_meta.json`
-- `outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/predictions.jsonl`
-- `outputs/runs/dprose_batch/2026-06-20-dprose-batch-pilot-2048/predictions_readable.csv`
-- `rule.md`
+This note records the public-tree changes made for external research review. Git history is not rewritten. Unique excluded materials remain in the local research workspace.
 
-The exporter now requires one-based consecutive gold/workbook indices and zero-based prediction indices, matching text, valid labels and successful parsing. It rejects missing rows rather than silently imputing NOBORDER. Historical exports are unchanged; regenerate from authorized raw inputs. Tests and CI execution still need verification. The boundary audit remains authoritative for diagnostic scores; no historical ranking has been recomputed. Full HTML, documents, manifests and research logs still require disclosure review. Existing license applies to original software, not third-party texts.
+## Publication Scope
 
-Added five synthetic exporter regression tests and a CPU CI workflow for the boundary evaluator and exporter. The workflow also scans tracked text for common credential and privacy patterns and checks Python syntax. It does not certify copyright clearance or scan binary files/history. CI has not yet been observed completing. Historical research logs and plans remain at original paths pending dependency and disclosure review.
+The public repository now emphasises the current scientific project: prompts, evaluation code, batch inference, tests, selected experimental summaries and the interactive report. Internal research logs, planning notes, smoke-test reproduction metadata, review dumps and draft conference reports were removed from public tracking.
 
-## CI and scientific follow-up
+## Materials Removed from Public Tracking
 
-Run 50897203138 succeeded: 10 boundary tests and 5 exporter tests. No credential pattern triggered failure. Local-path warnings remain in historical configs, logs and runners. 8 reproduction metadata files had home-directory usernames redacted; these are historical records, not runnable configurations. The HTML already distinguishes historical rankings, sampled STSS protocols and unlabelled production. Its opening corpus counts and annotated-text counts were checked against saved evidence. Production summary confirms 327/120369, estimated USD 514, median per-book BORDER 24%, average short-scene share 54%, and 40 neighbour patches. These are documentation checks, not independent recalculation. Full disclosure review and link validation remain outstanding.
+- `research_log/` including templates, sync notes, smoke-test runs and internal execution records
+- `docs/planning/`
+- `docs/phases/`
+- `outputs/reproduction/`
+- `review/`
+- `notebooks/`
+- `docs/index.html` (older report)
+- `docs/corpora/DPROSE_CORPUS_SPOT_CHECKS_EDIT.md`
+- `docs/corpora/report_automatic_scene_segmentation/` draft reports, figures and conference notes
+
+Cited scientific conclusions from those materials were retained in the documentation index, model-selection notes, prompt-optimisation notes and diagnostic rescoring record.
+
+## Remaining Qualifications
+
+Historical relaxed scores remain labelled as historical. Diagnostic one-to-one rescoring is reported separately. The unlabelled dProse run measures production behaviour, not accuracy. Full corpora, restricted annotations and raw model outputs remain outside the public repository.
+
+The public-tree scanner checks tracked text for credential patterns, email addresses and local paths. It does not certify copyright clearance or scan Git history.
+
+## Pages
+
+The interactive report is published from `site/` as a static page. Jekyll is not used.

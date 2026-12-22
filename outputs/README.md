@@ -1,30 +1,9 @@
-# Outputs layout
+# Outputs
 
-Run artifacts grouped by purpose. Heavy directories are gitignored; only selected aggregate summaries and schemas may be tracked; raw review packages and predictions are local-only.
+Only selected aggregate evidence is tracked. Raw predictions, review packages and most run directories remain local.
 
-```
-outputs/
-├── runs/                   # model runs (gitignored)
-│   ├── ssc/                # sequential sentence classification
-│   ├── llama/              # fine-tuning dry-runs and baselines
-│   └── prompting/          # prompting baselines, sweeps, full eval
-├── review/                 # human review artifacts
-│   ├── markdown/           # render_review.py Markdown exports
-│   ├── packages/           # bundled per-run review sets (jsonl, csv)
-│   └── excel/              # Excel experiment tables and comparisons
-├── analysis/               # ad-hoc profiling and scoring experiments
-├── reproduction/           # STSS-Test-2 bounded reproduction manifests
-└── artifacts/              # lightweight shared outputs
-    ├── figures/
-    ├── logs/
-    └── predictions/
-```
+Tracked public evidence:
 
-## Conventions
+- [`runs/dprose_batch/dprose-full-corpus/final_outputs/final_report.md`](runs/dprose_batch/dprose-full-corpus/final_outputs/final_report.md) — production corpus summary
 
-- Default run paths come from `src/workflow_runtime.py`:
-  - `output_dir_for(root, track, date, slug)` → `outputs/runs/<track>/<date>/<slug>/`
-  - `track=reproduction` → `outputs/reproduction/<date>/<slug>/`
-  - `prompting_run_root(root, date)` → `outputs/runs/prompting/<date>/`
-- Override with `--output_dir` on individual runners when needed.
-- Reproducibility files in each run folder: `command.txt`, `config.json`, `summary.json`.
+The complete corpora, restricted annotations and historical raw model outputs are excluded from the public repository.

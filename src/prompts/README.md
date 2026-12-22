@@ -6,7 +6,7 @@ into `src/runners/run_prompting_baseline.py` and `src/runners/run_prompting_stra
 
 ## Naming
 
-- `A_...` through `J_...` map to the experiment families in `docs/planning/PROJECT_PLAN.md`
+- `A_...` through `J_...` are the earlier screening families; `K_...` through `Q_...` are later precision variants
 - `registry.json` is the machine-readable index
 
 ## Shared placeholders

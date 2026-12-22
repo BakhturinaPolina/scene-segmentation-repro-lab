@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: "Please cite this repository if you use its software."
-title: "Literary Scene Segmentation in German Prose"
+title: "Automatic Scene Segmentation of Literary Narratives"
 type: software
 authors:
   - family-names: Bakhturina
     given-names: Polina
 repository-code: "https://github.com/BakhturinaPolina/scene-segmentation-repro-lab"
+url: "https://bakhturinapolina.github.io/scene-segmentation-repro-lab/"
